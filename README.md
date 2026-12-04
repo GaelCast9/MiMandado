@@ -11,10 +11,10 @@ MiMandado/
 ├── backend/              # API REST en Express.js (JWT, RBAC, Zod, MySQL2, batch sync)
 ├── frontend/             # React 19 + Vite PWA (sw.js, manifest.webmanifest, IndexedDB)
 ├── nginx-proxy-ref/      # Configuración HTTPS de referencia para el proxy inverso en EC2
-├── docker-compose.yml    # Compose oficial para EC2 (conectado a red externa pmng-net)
+├── docker-compose.yml        # Compose oficial para EC2 (red externa parametrizable via ENV_DOCKER_NETWORK)
 ├── docker-compose.local.yml  # Compose autocontenido para desarrollo local con MySQL 8
-├── Jenkinsfile           # Pipeline de despliegue PROD (credencial mimandado-prod-env)
-├── Jenkinsfile.test      # Pipeline de despliegue TEST (credencial mimandado-test-env)
+├── Jenkinsfile.prod          # Pipeline de despliegue PROD (credencial mimandado-prod-env)
+├── Jenkinsfile.test          # Pipeline de despliegue TEST (credencial mimandado-test-env)
 ├── .env.example          # Variables de entorno generales
 ├── .env.prod.example     # Plantilla para credencial de Jenkins (prod)
 └── .env.test.example     # Plantilla para credencial de Jenkins (test)
@@ -81,12 +81,12 @@ main (subida inicial) -> develop ---[PR]---> test ---[PR]---> prod
    - ID `mimandado-prod-env` (basado en `.env.prod.example`)
 2. Crea dos jobs de tipo **Pipeline** conectados al webhook de GitHub:
    - **`mimandado-test`**: rama `*/test`, Script Path `Jenkinsfile.test`
-   - **`mimandado-prod`**: rama `*/prod`, Script Path `Jenkinsfile`
-3. Actualiza `~/environment/nginx/default.conf` en tu EC2 usando [nginx-proxy-ref/default.conf](nginx-proxy-ref/default.conf) y recarga Nginx:
+   - **`mimandado-prod`**: rama `*/prod`, Script Path `Jenkinsfile.prod`
+3. Agrega los bloques de [nginx-proxy-ref/default.conf](nginx-proxy-ref/default.conf) al proxy inverso HTTPS del EC2 y recarga Nginx:
    ```bash
    docker exec nginx nginx -t && docker exec nginx nginx -s reload
    ```
 
-### URLs finales bajo HTTPS (DuckDNS + Certbot)
-- **Producción**: `https://gaelcb.duckdns.org/mimandado/` (API: `/mimandado-api/`)
-- **Pruebas (Test)**: `https://gaelcb.duckdns.org/mimandado-test/` (API: `/mimandado-test-api/`)
+### URLs bajo HTTPS (DuckDNS + Certbot del EC2 del equipo)
+- **Producción**: `https://<DOMINIO-EQUIPO>.duckdns.org/mimandado/` (API: `/mimandado-api/`)
+- **Pruebas (Test)**: `https://<DOMINIO-EQUIPO>.duckdns.org/mimandado-test/` (API: `/mimandado-test-api/`)

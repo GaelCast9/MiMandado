@@ -14,13 +14,13 @@ services:
       DC_DB_PASS: ${ENV_DB_PASS}
       DC_JWT_SECRET: ${ENV_JWT_SECRET}
       DC_JWT_EXPIRES_IN: ${ENV_JWT_EXPIRES_IN:-7d}
-      DC_CORS_ORIGIN: ${ENV_CORS_ORIGIN:-https://gaelcb.duckdns.org}
+      DC_CORS_ORIGIN: ${ENV_CORS_ORIGIN:-*}
       DC_SUPERADMIN_EMAIL: ${ENV_SUPERADMIN_EMAIL:-admin@mimandado.com}
       DC_SUPERADMIN_PASS: ${ENV_SUPERADMIN_PASS:-Admin1234!}
     ports:
       - "${ENV_BACKEND_HOST_PORT:-8091}:${ENV_SERVER_PORT:-3000}"
     networks:
-      - pmng-net
+      - app-net
 
   mimandado-frontend:
     image: mimandado-frontend:${ENV_IMAGE_TAG:-v1.0}
@@ -36,5 +36,6 @@ services:
       - "${ENV_FRONTEND_HOST_PORT:-5174}:80"
 
 networks:
-  pmng-net:
+  app-net:
+    name: ${ENV_DOCKER_NETWORK:-app-net}
     external: true
