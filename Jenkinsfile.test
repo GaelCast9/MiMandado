@@ -38,8 +38,8 @@ pipeline {
                     docker run --rm \
                         -v "$WORKSPACE":/src:ro \
                         -v mimandado-npm-cache:/root/.npm \
-                        -e VITE_BASE_PATH=/mimandado/ \
-                        -e VITE_API_URL=/mimandado-api \
+                        -e VITE_BASE_PATH=/pro-2/ \
+                        -e VITE_API_URL=/pro-2-api \
                         -e VITE_APP_ENV=test \
                         "$NODE_IMAGE" \
                         sh -c 'mkdir -p /tmp/frontend && cp -r /src/frontend/package*.json /src/frontend/index.html /src/frontend/vite.config.js /src/frontend/public /src/frontend/src /tmp/frontend/ && cd /tmp/frontend && npm ci && npm run build && test -f dist/index.html && test -f dist/sw.js && test -f dist/manifest.webmanifest && test -f dist/precache-manifest.json'
@@ -54,8 +54,8 @@ pipeline {
                     set -eu
                     docker build -t "mimandado-backend:${CI_TAG}" ./backend
                     docker build \
-                        --build-arg VITE_API_URL=/mimandado-api \
-                        --build-arg VITE_BASE_PATH=/mimandado/ \
+                        --build-arg VITE_API_URL=/pro-2-api \
+                        --build-arg VITE_BASE_PATH=/pro-2/ \
                         --build-arg VITE_APP_ENV=test \
                         -t "mimandado-frontend:${CI_TAG}" ./frontend
                 '''
