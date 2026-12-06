@@ -34,6 +34,8 @@ services:
     restart: unless-stopped
     ports:
       - "${ENV_FRONTEND_HOST_PORT:-5174}:80"
+    networks:
+      - app-net
 
 networks:
   app-net:
