@@ -88,4 +88,4 @@ main (subida inicial) -> develop ---[PR]---> test ---[PR]---> prod
    ```
 
 ### URL bajo HTTPS (DuckDNS + Certbot del EC2 del equipo)
-- **Producción**: `https://<DOMINIO-EQUIPO>.duckdns.org/mimandado/` (API: `/mimandado-api/`)
+- **Producción**: `https://victorbrito.duckdns.org/pro-2/` (API: `https://victorbrito.duckdns.org/pro-2-api/`)
