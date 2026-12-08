@@ -14,7 +14,7 @@ MiMandado/
 ├── docker-compose.yml        # Compose oficial para EC2 (red externa parametrizable via ENV_DOCKER_NETWORK)
 ├── docker-compose.local.yml  # Compose autocontenido para desarrollo local con MySQL 8
 ├── Jenkinsfile.prod          # Pipeline de despliegue PROD (credencial mimandado-prod-env)
-├── Jenkinsfile.test          # Pipeline CI para rama TEST (pruebas, build PWA y validacion Docker)
+├── Jenkinsfile.test          # Pipeline CI + despliegue TEST (credencial mimandado-test-env)
 ├── .env.example          # Variables de entorno generales
 ├── .env.prod.example     # Plantilla para credencial de Jenkins (prod)
 └── .env.test.example     # Plantilla para credencial de Jenkins (test)
@@ -76,16 +76,17 @@ main (subida inicial) -> develop ---[PR]---> test ---[PR]---> prod
 ```
 
 ### Configuración en Jenkins
-1. En **Manage Jenkins -> Credentials -> System -> Global credentials**, crea una credencial de tipo **Secret file**:
-   - ID `mimandado-prod-env` (basado en `.env.prod.example`)
-   *(El pipeline `test` es solo CI dentro de contenedores Docker y no requiere archivo de credenciales ni levanta contenedores permanentes.)*
+1. En **Manage Jenkins -> Credentials -> System -> Global credentials**, crea dos credenciales de tipo **Secret file**:
+   - ID `mimandado-test-env` (basado en `.env.test.example`, puertos `3006`/`8086`, `/pro-2-test/`)
+   - ID `mimandado-prod-env` (basado en `.env.prod.example`, puertos `3002`/`8082`, `/pro-2/`)
 2. Crea dos jobs de tipo **Pipeline** conectados al webhook de GitHub:
-   - **`mimandado-test`**: rama `*/test`, Script Path `Jenkinsfile.test` (solo CI: pruebas backend, build PWA y validación de Dockerfiles)
+   - **`mimandado-test`**: rama `*/test`, Script Path `Jenkinsfile.test` (pruebas CI + despliegue ambiente de pruebas)
    - **`mimandado-prod`**: rama `*/prod`, Script Path `Jenkinsfile.prod` (despliegue Docker en producción)
 3. Agrega los bloques de [nginx-proxy-ref/default.conf](nginx-proxy-ref/default.conf) al proxy inverso HTTPS del EC2 y recarga Nginx:
    ```bash
    docker exec nginx nginx -t && docker exec nginx nginx -s reload
    ```
 
-### URL bajo HTTPS (DuckDNS + Certbot del EC2 del equipo)
+### URLs bajo HTTPS (DuckDNS + Certbot del EC2 del equipo)
 - **Producción**: `https://victorbrito.duckdns.org/pro-2/` (API: `https://victorbrito.duckdns.org/pro-2-api/`)
+- **Pruebas (Test)**: `https://victorbrito.duckdns.org/pro-2-test/` (API: `https://victorbrito.duckdns.org/pro-2-test-api/`)
