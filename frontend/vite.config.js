@@ -47,6 +47,14 @@ function precacheManifestPlugin() {
         JSON.stringify(manifest, null, 2),
         'utf-8'
       );
+
+      // Inyecta el hash unico del build dentro de dist/sw.js para que iOS/Chrome
+      // detecten siempre una nueva version del Service Worker automaticamente.
+      const swPath = path.join(outDir, 'sw.js');
+      if (fs.existsSync(swPath)) {
+        const swContent = fs.readFileSync(swPath, 'utf-8');
+        fs.writeFileSync(swPath, swContent.replace(/__SW_BUILD_VERSION__/g, version), 'utf-8');
+      }
     },
   };
 }
