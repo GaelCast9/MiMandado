@@ -1,5 +1,6 @@
 /* MiMandado Service Worker — Offline-First App Shell */
 const CACHE_PREFIX = 'mimandado-shell-';
+const SW_BUILD_VERSION = '__SW_BUILD_VERSION__';
 const FALLBACK_SHELL = [
   './',
   './index.html',
@@ -9,7 +10,7 @@ const FALLBACK_SHELL = [
   './icons/icon-512.png',
 ];
 
-let activeCacheName = `${CACHE_PREFIX}v2`;
+let activeCacheName = `${CACHE_PREFIX}${SW_BUILD_VERSION}`;
 
 async function getPrecacheConfig() {
   try {
@@ -99,7 +100,7 @@ self.addEventListener('fetch', (event) => {
         const indexUrl = new URL('index.html', self.registration.scope).href;
         const rootUrl = new URL('./', self.registration.scope).href;
         try {
-          const networkResponse = await fetch(request);
+          const networkResponse = await fetch(request, { cache: 'no-store' });
           if (networkResponse.ok) {
             const cache = await caches.open(activeCacheName);
             cache.put(indexUrl, networkResponse.clone());
