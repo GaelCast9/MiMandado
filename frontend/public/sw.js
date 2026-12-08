@@ -9,7 +9,7 @@ const FALLBACK_SHELL = [
   './icons/icon-512.png',
 ];
 
-let activeCacheName = `${CACHE_PREFIX}v1`;
+let activeCacheName = `${CACHE_PREFIX}v2`;
 
 async function getPrecacheConfig() {
   try {
