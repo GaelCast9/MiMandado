@@ -1,6 +1,6 @@
-// Pipeline de Integracion Continua (CI) para la rama `test` de MiMandado.
-// Ejecuta pruebas y builds dentro de contenedores Docker (sin requerir Node en el host
-// ni levantar contenedores permanentes en el EC2 compartido).
+// Pipeline de Pruebas (CI + Despliegue en ambiente TEST) para MiMandado.
+// 1. Ejecuta pruebas unitarias del backend dentro de Node 24.
+// 2. Despliega el ambiente aislado de pruebas (/test/pro-2/) usando la credencial `mimandado-test-env`.
 pipeline {
     agent any
 
@@ -11,14 +11,16 @@ pipeline {
     }
 
     environment {
+        COMPOSE_PROJECT_NAME = 'mimandado-test'
+        COMPOSE_FILE = 'docker-compose.yml'
+        ENV_FILE = credentials('mimandado-test-env')
         NODE_IMAGE = 'node:24-alpine'
-        CI_TAG = "ci-${env.BUILD_NUMBER}"
     }
 
     stages {
-        stage('Backend CI (pruebas)') {
+        stage('Pruebas Backend (CI)') {
             steps {
-                echo 'Ejecutando pruebas unitarias del backend en contenedor Node 24...'
+                echo 'Ejecutando pruebas unitarias del backend antes de desplegar test...'
                 sh '''
                     set -eu
                     docker run --rm \
@@ -30,53 +32,55 @@ pipeline {
             }
         }
 
-        stage('Frontend CI (build PWA)') {
+        stage('Parar servicios') {
             steps {
-                echo 'Compilando frontend React PWA y verificando sw.js + manifest...'
+                echo 'Deteniendo contenedores de pruebas (test)..'
                 sh '''
-                    set -eu
-                    docker run --rm \
-                        -v "$WORKSPACE":/src:ro \
-                        -v mimandado-npm-cache:/root/.npm \
-                        -e VITE_BASE_PATH=/pro-2/ \
-                        -e VITE_API_URL=/pro-2-api \
-                        -e VITE_APP_ENV=test \
-                        "$NODE_IMAGE" \
-                        sh -c 'mkdir -p /tmp/frontend && cp -r /src/frontend/package*.json /src/frontend/index.html /src/frontend/vite.config.js /src/frontend/public /src/frontend/src /tmp/frontend/ && cd /tmp/frontend && npm ci && npm run build && test -f dist/index.html && test -f dist/sw.js && test -f dist/manifest.webmanifest && test -f dist/precache-manifest.json'
+                    docker compose -p ${COMPOSE_PROJECT_NAME} -f ${COMPOSE_FILE} --env-file ${ENV_FILE} down || true
                 '''
             }
         }
 
-        stage('Validar Dockerfiles') {
+        stage('Eliminar imagenes') {
             steps {
-                echo 'Validando construccion de imagenes Docker (backend y frontend)...'
+                echo 'Eliminando imagenes antiguas de pruebas (test)..'
                 sh '''
-                    set -eu
-                    docker build -t "mimandado-backend:${CI_TAG}" ./backend
-                    docker build \
-                        --build-arg VITE_API_URL=/pro-2-api \
-                        --build-arg VITE_BASE_PATH=/pro-2/ \
-                        --build-arg VITE_APP_ENV=test \
-                        -t "mimandado-frontend:${CI_TAG}" ./frontend
+                    IMAGES=$(docker compose -p ${COMPOSE_PROJECT_NAME} -f ${COMPOSE_FILE} --env-file ${ENV_FILE} config --images | sort -u)
+
+                    for IMAGE in $IMAGES; do
+                        echo "Eliminando imagen: $IMAGE"
+                        docker rmi "$IMAGE" || true
+                    done
+                '''
+            }
+        }
+
+        stage('Construir imagenes') {
+            steps {
+                echo 'Generando nuevas imagenes de pruebas (test)...'
+                sh '''
+                    docker compose -p ${COMPOSE_PROJECT_NAME} -f ${COMPOSE_FILE} --env-file ${ENV_FILE} build --no-cache
+                '''
+            }
+        }
+
+        stage('Levantar servicios') {
+            steps {
+                echo 'Generando contenedores de pruebas (test)..'
+                sh '''
+                    docker compose -p ${COMPOSE_PROJECT_NAME} -f ${COMPOSE_FILE} --env-file ${ENV_FILE} up -d --force-recreate
                 '''
             }
         }
     }
 
     post {
-        always {
-            echo 'Limpiando imagenes temporales de CI...'
-            sh '''
-                docker rmi "mimandado-backend:${CI_TAG}" "mimandado-frontend:${CI_TAG}" || true
-            '''
-        }
-
         success {
-            echo 'CI de MiMandado (TEST) completado exitosamente — listo para PR hacia prod'
+            echo 'Construccion y despliegue de MiMandado (TEST) finalizado'
         }
 
         failure {
-            echo 'Ocurrio un error en el CI de MiMandado (TEST)'
+            echo 'Ocurrio un error en la construccion de MiMandado (TEST)'
         }
     }
 }
