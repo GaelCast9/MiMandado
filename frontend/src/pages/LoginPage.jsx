@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ShoppingBasket, WifiOff, ShieldCheck, User, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useOffline } from '../context/OfflineContext.jsx';
+import { APP_ENV } from '../config/api.js';
 
 export function LoginPage() {
   const [mode, setMode] = useState('login');
@@ -58,8 +59,10 @@ export function LoginPage() {
               <ShoppingBasket size={28} />
             </span>
             <div>
-              <h1>MiMandado</h1>
-              <p>Lista de súper inteligente, lista para funcionar sin señal.</p>
+              <h1>
+                MiMandado {APP_ENV === 'test' && <span className="env-pill">TEST</span>}
+              </h1>
+              <p>Tu lista de súper offline-first · Organiza por pasillos y compra sin señal.</p>
             </div>
           </div>
 
