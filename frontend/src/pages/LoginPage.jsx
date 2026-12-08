@@ -62,7 +62,7 @@ export function LoginPage() {
               <h1>
                 MiMandado {APP_ENV === 'test' && <span className="env-pill">TEST</span>}
               </h1>
-              <p>Tu lista de súper offline-first · Organiza por pasillos y compra sin señal.</p>
+              <p>Tu lista de súper · Organiza por pasillos y compra sin señal.</p>
             </div>
           </div>
 
