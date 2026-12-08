@@ -77,7 +77,7 @@ main (subida inicial) -> develop ---[PR]---> test ---[PR]---> prod
 
 ### Configuración en Jenkins
 1. En **Manage Jenkins -> Credentials -> System -> Global credentials**, crea dos credenciales de tipo **Secret file**:
-   - ID `mimandado-test-env` (basado en `.env.test.example`, puertos `3006`/`8086`, `/pro-2-test/`)
+   - ID `mimandado-test-env` (basado en `.env.test.example`, puertos `3006`/`8086`, `/test/pro-2/`)
    - ID `mimandado-prod-env` (basado en `.env.prod.example`, puertos `3002`/`8082`, `/pro-2/`)
 2. Crea dos jobs de tipo **Pipeline** conectados al webhook de GitHub:
    - **`mimandado-test`**: rama `*/test`, Script Path `Jenkinsfile.test` (pruebas CI + despliegue ambiente de pruebas)
@@ -88,5 +88,5 @@ main (subida inicial) -> develop ---[PR]---> test ---[PR]---> prod
    ```
 
 ### URLs bajo HTTPS (DuckDNS + Certbot del EC2 del equipo)
-- **Producción**: `https://victorbrito.duckdns.org/pro-2/` (API: `https://victorbrito.duckdns.org/pro-2-api/`)
-- **Pruebas (Test)**: `https://victorbrito.duckdns.org/pro-2-test/` (API: `https://victorbrito.duckdns.org/pro-2-test-api/`)
+- **Producción**: `https://victorbrito.duckdns.org/pro-2/` (API: `https://victorbrito.duckdns.org/pro-2-api/`, health: `/pro-2-api/health`)
+- **Pruebas (Test)**: `https://victorbrito.duckdns.org/test/pro-2/` (API: `https://victorbrito.duckdns.org/test/pro-2-api/`, health: `/test/pro-2-api/health`)

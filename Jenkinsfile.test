@@ -1,6 +1,6 @@
 // Pipeline de Pruebas (CI + Despliegue en ambiente TEST) para MiMandado.
 // 1. Ejecuta pruebas unitarias del backend dentro de Node 24.
-// 2. Despliega el ambiente aislado de pruebas (/pro-2-test/) usando la credencial `mimandado-test-env`.
+// 2. Despliega el ambiente aislado de pruebas (/test/pro-2/) usando la credencial `mimandado-test-env`.
 pipeline {
     agent any
 
