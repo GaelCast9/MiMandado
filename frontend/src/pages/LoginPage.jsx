@@ -60,7 +60,7 @@ export function LoginPage() {
             </span>
             <div>
               <h1>
-                MiMandado {APP_ENV === 'test' && <span className="env-pill">TEST</span>}
+                Skeler {APP_ENV === 'test' && <span className="env-pill">TEST</span>}
               </h1>
               <p>Tu lista de súper · Organiza por pasillos y compra sin señal.</p>
             </div>
